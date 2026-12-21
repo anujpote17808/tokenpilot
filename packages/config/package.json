@@ -1,0 +1,12 @@
+{
+  "name": "@tokenpilot/config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./typescript/base.json": "./typescript/base.json",
+    "./typescript/node.json": "./typescript/node.json",
+    "./typescript/nextjs.json": "./typescript/nextjs.json",
+    "./eslint/base.mjs": "./eslint/base.mjs"
+  }
+}

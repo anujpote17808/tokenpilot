@@ -8,97 +8,100 @@ TokenPilot helps software teams, founders, and engineers understand their LLM AP
 
 ---
 
-## Live URL & Demo Artifacts
+## Monorepo Architecture
 
-- **Deployed URL**: *Pending deployment — configure Vercel & Supabase environment variables (see Deployment section below).*
-- **Demo Video**: *Pending recording after live deployment.*
-- **Screenshots**: *To be added under `docs/screenshots/` after browser verification against deployed URL.*
+TokenPilot is structured as a **pnpm workspace** with physically separated frontend, backend, and shared domain packages:
+
+```text
+tokenpilot/
+├── apps/
+│   ├── web/              # Next.js 16 App Router frontend (Vercel)
+│   └── api/              # Fastify 5 REST API backend (Render / Node host)
+├── packages/
+│   ├── shared/           # Shared Zod schemas, API contracts, types, error codes
+│   ├── model-catalog/    # Verified pricing snapshot (2026-12-v1, 18 models)
+│   ├── cost-engine/      # Pure deterministic 6-step TypeScript cost engine
+│   └── config/           # Shared TypeScript & ESLint configs
+├── supabase/             # PostgreSQL migrations, seed notes, config.toml
+└── docs/                 # API, Database, Security, Deployment, QA & Migration docs
+```
+
+See [`ARCHITECTURE.md`](./ARCHITECTURE.md) and [`docs/`](./docs/) for full technical details.
 
 ---
 
 ## What Works Today
 
-- **Public Landing Page (`/`)**: Selective lazy-loaded Three.js / React Three Fiber 3D hero visual (with static SVG fallback and `prefers-reduced-motion` support), provider overview, live-computed illustrative example clearly labeled as illustrative, security overview, and 5 FAQs.
-- **Multi-Line Workload Analyzer (`/analyze`)**: Supports up to 15 concurrent workload lines across all 6 required provider categories, task types, quality tiers, repeated prefix %, 24-hour batch eligibility %, validation, and `localStorage` autosave across reloads.
-- **Plain-English AI Intake (`POST /api/intake`)**: Configurable server-side LLM adapter (`openai` | `anthropic` | `gemini`), strict Zod validation, explicit `inferredFields` / `missingInformation` tagging, per-IP rate limit, 12s timeout, hard `$5.00/day` budget cap, and graceful fallback to manual entry on every error.
-- **Deterministic Cost Engine (`src/lib/cost-engine/`)**: Pure TypeScript engine evaluating 6 ordered non-double-counting steps using official rates verified on `2026-12-21`.
-- **Results Dashboard (`/report/[id]` & `/report/preview`)**: KPIs, Recharts bar visualizations, top 3 eligible alternatives with official pricing links, per-lever math, methodology/assumptions, `>$1,000/mo` Meterline committed-capacity callout, and `<$50/mo` honest notice with price-change alert signup.
-- **Save Report & Email Delivery (`POST /api/reports/[id]/save`)**: Server-side validation, duplicate submission handling, hashed expiring 30-day access tokens (CSPRNG + SHA-256), Resend transactional email template, and isolated private lead storage.
-- **Public Shareable Report (`/share/[slug]` + dynamic OG image)**: Strictly sanitized projection exposing zero emails, company names, roles, spend bands, or tokens, plus Twitter/X metadata and copy-link action.
-- **Health Check (`GET /api/health`)**: Reports capability configuration status without leaking secrets.
+- **Public Landing Page (`/`)**: Lazy-loaded Three.js / React Three Fiber 3D hero visual (with static SVG fallback and `prefers-reduced-motion` support), provider overview, live illustrative example fetched directly from `apps/api`, security overview, and FAQs.
+- **Multi-Line Workload Analyzer (`/analyze`)**: Up to 15 concurrent workload lines across all 6 provider categories, task types, quality tiers, repeated prefix %, 24-hour batch eligibility %, validation, and `localStorage` autosave.
+- **Plain-English AI Intake (`POST /api/intake`)**: Server-side LLM adapter (`openai` | `anthropic` | `gemini`), strict Zod validation, `inferredFields` / `missingInformation` tagging, per-IP rate limit, 12s timeout, `$5.00/day` hard budget cap, and graceful fallback (`503 MISSING_API_KEY` → `"AI intake not configured"`) without blocking manual entry.
+- **Deterministic Cost Engine (`packages/cost-engine`)**: Pure TypeScript 6-step non-double-counting engine using official rates verified on `2026-12-21`. Single authoritative implementation invoked exclusively by `apps/api`.
+- **Results Dashboard (`/report/[id]` & `/report/preview`)**: KPIs, Recharts bar charts, top 3 eligible alternatives with official pricing links, per-lever math, methodology/assumptions, `>$1,000/mo` Meterline committed-capacity callout, and `<$50/mo` honest notice with price-change alerts.
+- **Save Report & Email Delivery (`POST /api/reports/:id/save`)**: Duplicate handling, 30-day CSPRNG access tokens (SHA-256 hash stored only), Resend email delivery, and isolated private lead storage.
+- **Public Shareable Report (`/share/[slug]` + dynamic OG image)**: Strictly sanitized projection exposing zero emails, company names, roles, spend bands, or tokens.
+- **Health, Readiness & Pricing Endpoints**: `GET /api/health`, `GET /api/ready`, `GET /api/pricing`.
 
 ---
 
-## Installation & Local Setup
+## Local Setup
 
 ### Prerequisites
-- Node.js 22+ (tested on Node `v24.21.0`)
-- npm 10+ (tested on `11.19.0`)
-- Optional for persistence/email/AI intake: Supabase project, Resend account, and one LLM API key.
+- Node.js 20+ (tested on Node `v24.21.0`)
+- pnpm 10+ (via `corepack enable` or `corepack pnpm`)
+- Optional: Supabase project, Resend account, and one LLM API key.
 
 ```bash
 git clone <your-repo-url> tokenpilot
 cd tokenpilot
-npm ci
+pnpm install
 cp .env.example .env.local
-npm run dev
+pnpm dev        # Runs apps/api (:4000) and apps/web (:3000) in parallel
 ```
 
-Visit `http://localhost:3000`.
+Run services independently:
+```bash
+pnpm dev:api    # Fastify API only on http://127.0.0.1:4000
+pnpm dev:web    # Next.js frontend only on http://127.0.0.1:3000
+```
 
 ### Database Migration (Supabase PostgreSQL)
-Execute [`supabase/migrations/0001_initial_schema.sql`](./supabase/migrations/0001_initial_schema.sql) in the Supabase SQL Editor (or via `supabase db push`).
-All tables enable Row Level Security (RLS) with deny-all defaults for `anon`/`authenticated`; server routes use `SUPABASE_SERVICE_ROLE_KEY` exclusively on the server.
-
----
-
-## Environment Variables
-
-Copy `.env.example` to `.env.local` (never commit real secrets):
-
-| Variable | Scope | Purpose |
-| --- | --- | --- |
-| `NEXT_PUBLIC_APP_URL` | Public | Base URL for share links, metadataBase, OG images, and email links |
-| `SUPABASE_URL` | Server | Supabase project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server | Privileged key for RLS-safe backend operations (**never** expose to client) |
-| `APP_SESSION_SECRET` | Server | Random 32-byte hex secret (`openssl rand -hex 32`) |
-| `IP_HASH_SALT` | Server | Daily IP hashing salt for rate limiting |
-| `AI_PROVIDER` | Server | `openai` \| `anthropic` \| `gemini` |
-| `AI_MODEL` | Server | Optional override for the extraction model |
-| `AI_DAILY_BUDGET_USD` | Server | Hard cap enforced server-side (default `5.00`) |
-| `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` | Server | Provider key matching `AI_PROVIDER` |
-| `RESEND_API_KEY` | Server | Transactional email delivery for saved reports |
-| `RESEND_FROM_EMAIL` | Server | Verified Resend sender identity |
+Execute [`supabase/migrations/0001_initial_schema.sql`](./supabase/migrations/0001_initial_schema.sql) in the Supabase SQL Editor (or via `supabase db push`). See [`docs/DATABASE.md`](./docs/DATABASE.md).
 
 ---
 
 ## Commands
 
 ```bash
-npm run dev         # Start local dev server
-npm run lint        # ESLint
-npm run typecheck   # TypeScript strict check
-npm run test        # Vitest unit, integration, security & component suite (34 tests)
-npm run test:e2e    # Playwright E2E suite (requires running build + Chromium browser)
-npm run build       # Production Next.js build
+pnpm install        # Install all workspace packages
+pnpm dev            # Start API (:4000) and Web (:3000) concurrently
+pnpm dev:web        # Start Next.js frontend only
+pnpm dev:api        # Start Fastify backend only
+pnpm lint           # ESLint across all packages and apps
+pnpm typecheck      # Strict TypeScript check across all packages and apps
+pnpm test           # Vitest across packages, API integration, and web (52 tests)
+pnpm test:packages  # Model catalog + cost engine unit tests
+pnpm test:api       # Fastify API unit & integration tests
+pnpm test:web       # Web component & API client tests
+pnpm build          # Build shared packages, API, and Next.js frontend
+pnpm test:e2e       # Playwright E2E against decoupled API + Web (8 tests)
 ```
 
 ---
 
-## Deployment Steps (Vercel + Supabase)
+## Deployment
 
-1. Provision a Supabase project and run `supabase/migrations/0001_initial_schema.sql`.
-2. Verify a sender domain in Resend (optional for email delivery).
-3. Push this repository to GitHub (after reviewing commits) and verify `.github/workflows/ci.yml` passes on `main`.
-4. Import the repository into Vercel, configure all server environment variables from `.env.example`, and set `NEXT_PUBLIC_APP_URL` to the production URL.
-5. Deploy and verify `GET /api/health`, `/analyze`, `/report/[id]`, `/share/[slug]`, and dynamic `/share/[slug]/opengraph-image`.
+- **Frontend**: Vercel — Root Directory: `apps/web` (`pnpm build:web`)
+- **Backend**: Render / Railway / Node host — `pnpm build:api`, start `node apps/api/dist/server.js`
+- **Database**: Supabase PostgreSQL (`supabase/migrations/0001_initial_schema.sql`)
+
+Full environment variables, CORS, and health-check steps: [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
 
 ---
 
 ## Five Meaningful Architectural & Product Trade-offs
 
-1. **Deterministic engine vs. LLM-generated recommendations**: Using pure TypeScript for pricing math guarantees reproducibility, zero hallucinations, and instant sub-millisecond calculation — at the cost of requiring manual catalog updates when providers change rates.
-2. **Conservative non-stacking defaults for caching & batching**: Only Anthropic explicitly confirms stacking prompt caching with 50% Batch API discounts. Modeling OpenAI, Google, Mistral, and Together AI *without* stacking avoids inflated savings promises even if real-world bills come in slightly lower.
-3. **Anonymous sessions + expiring hashed tokens vs. mandatory accounts**: Dropping sign-up friction maximizes analyzer completion for cold visitors, while still enabling secure report ownership via HttpOnly cookies and SHA-256-hashed 30-day email access tokens.
-4. **Excluding Groq self-serve Llama models instead of estimating rates**: Groq's Llama 3.1/3.3 tiers moved to Enterprise Contact Sales, so we selected **Together AI** as our verified hosted open-weight provider rather than guessing unpublished prices.
-5. **Selective lazy-loaded 3D vs. full-canvas immersion**: Restricting React Three Fiber strictly to a low-poly hero scene (with automatic SVG fallback and zero 3D inside `/analyze` or `/report/[id]`) protects mobile performance and data readability.
+1. **Physical frontend/backend monorepo separation vs. single Next.js app**: Running Fastify as an independent service enforces a hard security boundary (zero DB/email/LLM imports in `apps/web`), allows independent scaling/deployment, and gives clean API contracts via `@tokenpilot/shared`.
+2. **Deterministic engine vs. LLM-generated recommendations**: Pure TypeScript in `packages/cost-engine` guarantees reproducibility, zero hallucinations, and sub-5ms math — at the cost of updating the catalog when provider rates change.
+3. **Conservative non-stacking defaults for caching & batching**: Only Anthropic explicitly confirms stacking prompt caching with 50% Batch API discounts; other providers are modeled conservatively without stacking.
+4. **Anonymous sessions + expiring hashed tokens vs. mandatory accounts**: Zero sign-up friction maximizes completion while preserving ownership and privacy via HttpOnly cookies and SHA-256-hashed 30-day tokens.
+5. **Selective lazy-loaded 3D vs. full-canvas immersion**: Keeping React Three Fiber strictly on the landing hero protects mobile performance and data readability inside the analyzer and report views.

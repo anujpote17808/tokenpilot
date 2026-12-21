@@ -1,51 +1,32 @@
 {
-  "name": "tokenpilot",
-  "version": "0.1.0",
+  "name": "tokenpilot-monorepo",
+  "version": "0.2.0",
   "private": true,
-  "description": "TokenPilot by Meterline — Deterministic AI API cost intelligence and optimization SaaS.",
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:e2e": "playwright test",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run build"
+  "description": "TokenPilot by Meterline — Decoupled monorepo with Next.js frontend, Fastify API, shared schemas, model catalog, and deterministic cost engine.",
+  "packageManager": "pnpm@10.12.1",
+  "engines": {
+    "node": ">=20"
   },
-  "dependencies": {
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
-    "@supabase/supabase-js": "^2.120.1",
-    "clsx": "^2.1.1",
-    "framer-motion": "^15.0.3",
-    "lucide-react": "^1.94.0",
-    "next": "16.5.3",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "recharts": "^3.11.3",
-    "resend": "^6.50.0",
-    "tailwind-merge": "^3.3.0",
-    "three": "^0.188.0",
-    "zod": "^4.6.7"
+  "scripts": {
+    "dev": "pnpm --parallel --filter @tokenpilot/api --filter @tokenpilot/web dev",
+    "dev:web": "pnpm --filter @tokenpilot/web dev",
+    "dev:api": "pnpm --filter @tokenpilot/api dev",
+    "build": "pnpm --filter @tokenpilot/shared build && pnpm --filter @tokenpilot/model-catalog build && pnpm --filter @tokenpilot/cost-engine build && pnpm --filter @tokenpilot/api build && pnpm --filter @tokenpilot/web build",
+    "build:packages": "pnpm --filter @tokenpilot/shared build && pnpm --filter @tokenpilot/model-catalog build && pnpm --filter @tokenpilot/cost-engine build",
+    "build:api": "pnpm build:packages && pnpm --filter @tokenpilot/api build",
+    "build:web": "pnpm build:packages && pnpm --filter @tokenpilot/web build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm build:packages && pnpm -r --if-present typecheck",
+    "test": "pnpm build:packages && pnpm -r --if-present test",
+    "test:packages": "pnpm --filter @tokenpilot/model-catalog test && pnpm --filter @tokenpilot/cost-engine test",
+    "test:api": "pnpm build:packages && pnpm --filter @tokenpilot/api test",
+    "test:web": "pnpm build:packages && pnpm --filter @tokenpilot/web test",
+    "test:e2e": "pnpm --filter @tokenpilot/web test:e2e",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.1",
-    "@tailwindcss/postcss": "^4.3.5",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.15",
-    "@types/node": "^22.15.0",
-    "@types/react": "^19.1.0",
-    "@types/react-dom": "^19.1.0",
-    "@types/three": "^0.187.0",
-    "@vitejs/plugin-react": "^4.5.0",
+    "@eslint/js": "^9.27.0",
     "eslint": "^9.27.0",
-    "eslint-config-next": "16.5.3",
-    "jsdom": "^26.1.0",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^5.8.3",
-    "vitest": "^5.1.2"
+    "typescript-eslint": "^8.33.0"
   }
 }

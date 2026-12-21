@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      INTERNAL_API_URL: http://127.0.0.1:4000
       AI_PROVIDER: openai
       AI_DAILY_BUDGET_USD: "5.00"
 
@@ -23,23 +24,34 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
+          cache: pnpm
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Lint
-        run: npm run lint
+        run: pnpm lint
 
       - name: Typecheck
-        run: npm run typecheck
+        run: pnpm typecheck
 
-      - name: Run unit, component, and security tests
-        run: npm run test
+      - name: Run unit, component, and API integration tests
+        run: pnpm test
 
-      - name: Build production bundle
-        run: npm run build
+      - name: Build packages, Fastify API, and Next.js web app
+        run: pnpm build
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter @tokenpilot/web exec playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        run: pnpm test:e2e

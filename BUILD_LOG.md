@@ -3,17 +3,23 @@
 > Honest record of actual work completed. Future days remain blank until real work and commits occur — **no hours, dates, or tasks are fabricated**.
 
 ## Day 1 — `2026-12-21`
-- **Focus**: Discovery, planning, foundation, verified pricing research, core full-stack implementation, and automated tests.
+- **Focus**: Discovery, planning, foundation, verified pricing research, full-stack implementation, E2E QA fixes, and Phase 2 monorepo separation.
 - **Completed**:
-  - Produced implementation plan, architecture, DB schema proposal, and design system (`implementation_plan.md`).
-  - Scaffolded Next.js 16.5.3 + React 19.3.1 + Tailwind CSS v4 + strict TypeScript project at `/Users/anujpote178/.gemini/antigravity/scratch/tokenpilot`.
-  - Installed verified compatible dependencies (`@react-three/fiber`, `@react-three/drei`, `three`, `recharts`, `framer-motion`, `zod`, `@supabase/supabase-js`, `resend`, `vitest`, `@playwright/test`).
-  - Initialized Git repo (`main`) and created foundation commit (`79aa416`).
-  - Researched official provider pricing and task capabilities for OpenAI, Anthropic, Google Gemini, Mistral AI, DeepSeek, and Together AI (excluded Groq Llama self-serve tiers after verifying they moved to Enterprise Contact Sales).
-  - Implemented deterministic 6-step cost engine (`src/lib/cost-engine/`), SQL migration with RLS & atomic budget RPCs (`supabase/migrations/0001_initial_schema.sql`), AI intake adapter (`src/lib/ai/intake.ts`), Resend email sender (`src/lib/email/resend.ts`), API routes, landing page with lazy R3F 3D hero + SVG fallback, `/analyze`, `/report/[id]`, `/report/preview`, `/share/[slug]`, and dynamic OG image.
-  - Ran ESLint, `tsc --noEmit`, Vitest (**34/34 passed**), and `next build` (passed cleanly).
-  - Authored engineering/entrepreneurial docs and `.github/workflows/ci.yml`.
-- **Open / Next**: Connect live Supabase/Resend/LLM env vars, run Playwright E2E + Lighthouse, record real demo & screenshots, and conduct 3 genuine customer interviews.
+  - Produced implementation plan, architecture, DB schema proposal, and design system.
+  - Scaffolded Next.js 16.5.3 + React 19.3.1 + Tailwind CSS v4 + strict TypeScript project (`79aa416`, `8b81e6e`).
+  - Investigated and fixed both critical E2E failures (`docs/QA_REPORT.md`):
+    - Separated `getRateLimitSalt()` (ephemeral CSPRNG fallback for stateless preview/missing-key routes) from strict `getSessionSecret()` in production.
+    - Guarded non-JSON `res.json()` parsing in `WorkloadAnalyzer` and `AIIntakePanel`.
+    - Added `allowedDevOrigins: ["127.0.0.1"]` in `next.config.ts`.
+  - Executed **Phase 2: Professional Frontend/Backend Separation** (`docs/MIGRATION_REPORT.md`):
+    - Converted repository to a `pnpm` workspace (`pnpm-workspace.yaml`, `pnpm-lock.yaml`, `pnpm@10.12.1`).
+    - Extracted shared packages: `packages/shared`, `packages/model-catalog`, `packages/cost-engine`, `packages/config`.
+    - Built decoupled Fastify 5 API backend in `apps/api` with feature modules (`intake`, `reports`, `leads`, `alerts`, `pricing`, `health`), CORS, cookies, rate limiting, centralized error handling, request IDs, and 26 unit/integration tests.
+    - Migrated Next.js frontend into `apps/web` organized by feature with centralized typed API client (`src/services/api-client.ts`), zero backend/secret dependencies, and Next.js `/api/*` rewrite proxy.
+    - Fixed 8 React 19 ESLint hook/purity errors cleanly (`useSyncExternalStore`, `try/catch` outside JSX).
+    - Verified full monorepo: `lint` (0 errors), `typecheck` (0 errors), `test` (**52/52 passed**), `build` (API + Web passed), `test:e2e` (**8/8 passed** against decoupled Fastify API + Next.js web on Chromium & Pixel 5).
+    - Created `docs/API.md`, `docs/DATABASE.md`, `docs/SECURITY.md`, `docs/DEPLOYMENT.md`, `docs/MIGRATION_REPORT.md` and updated `README.md`, `ARCHITECTURE.md`, `TESTS.md`, `.env.example`, `.github/workflows/ci.yml`.
+- **Open / Next**: Connect live Supabase/Resend/LLM env vars, deploy `apps/api` (Render) and `apps/web` (Vercel) after authorization, record real demo & screenshots, and conduct 3 genuine customer interviews.
 
 ## Day 2 — *(pending)*
 - Completed: *(to be filled honestly on Day 2)*
