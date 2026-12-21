@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #07111a;
+  --bg-surface: #0c1b24;
+  --bg-surface-elevated: #112630;
+  --bg-deep-green: #0a221d;
+  --border-subtle: rgba(148, 179, 190, 0.14);
+  --border-strong: rgba(45, 212, 191, 0.32);
+  --text-primary: #ecf4f5;
+  --text-secondary: #9bb2b9;
+  --text-muted: #6b848c;
+  --accent-teal: #2dd4bf;
+  --accent-teal-dim: #14b8a6;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-rose: #f43f5e;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-elevated: var(--bg-surface-elevated);
+  --color-deep-green: var(--bg-deep-green);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-teal-accent: var(--accent-teal);
+  --color-teal-dim: var(--accent-teal-dim);
+  --color-emerald-accent: var(--accent-emerald);
+  --color-amber-accent: var(--accent-amber);
+  --color-rose-accent: var(--accent-rose);
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tabular numerals for financial metrics and token counts */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Refined dark grid background accent */
+.bg-grid-subtle {
+  background-image:
+    linear-gradient(to right, rgba(148, 179, 190, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 179, 190, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Accessible focus styles */
+:focus-visible {
+  outline: 2px solid var(--accent-teal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
