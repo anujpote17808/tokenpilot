@@ -20,6 +20,10 @@ apps/web/test-results/
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+credentials.json
+service-account*.json
 
 # OS / Editor
 .DS_Store
