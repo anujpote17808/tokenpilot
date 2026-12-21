@@ -74,13 +74,13 @@ export function Footer() {
               Every recommendation references published official provider pricing with
               explicit verification dates and assumptions.
             </p>
-            <Link
+            <a
               href="/api/health"
               className="inline-flex items-center gap-2 text-xs font-mono text-teal-accent hover:underline"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-accent" aria-hidden="true" />
               /api/health
-            </Link>
+            </a>
           </div>
         </div>
 

@@ -5,7 +5,7 @@
   "description": "TokenPilot by Meterline — Decoupled monorepo with Next.js frontend, Fastify API, shared schemas, model catalog, and deterministic cost engine.",
   "packageManager": "pnpm@10.12.1",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "pnpm --parallel --filter @tokenpilot/api --filter @tokenpilot/web dev",
