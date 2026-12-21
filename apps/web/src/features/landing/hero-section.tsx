@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Calculator } from "lucide-react";
@@ -12,6 +13,35 @@ const HeroScene3D = dynamic(() => import("./hero-scene-3d"), {
 });
 
 export function HeroSection() {
+  const [enable3D, setEnable3D] = React.useState(false);
+
+  React.useEffect(() => {
+    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!isDesktop || prefersReduced) {
+      return;
+    }
+
+    let cancelled = false;
+    const activate = () => {
+      if (!cancelled) setEnable3D(true);
+    };
+
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(activate, { timeout: 1500 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(id);
+      };
+    }
+
+    const timer = window.setTimeout(activate, 400);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
   return (
     <section className="relative overflow-hidden border-b border-line bg-grid-subtle">
       <div
@@ -82,7 +112,7 @@ export function HeroSection() {
           className="lg:col-span-6"
         >
           <div className="h-[320px] w-full sm:h-[380px] lg:h-[400px]">
-            <HeroScene3D />
+            {enable3D ? <HeroScene3D /> : <HeroSceneFallback />}
           </div>
         </motion.div>
       </div>

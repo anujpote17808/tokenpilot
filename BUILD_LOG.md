@@ -19,7 +19,10 @@
     - Fixed 8 React 19 ESLint hook/purity errors cleanly (`useSyncExternalStore`, `try/catch` outside JSX).
     - Verified full monorepo: `lint` (0 errors), `typecheck` (0 errors), `test` (**52/52 passed**), `build` (API + Web passed), `test:e2e` (**8/8 passed** against decoupled Fastify API + Next.js web on Chromium & Pixel 5).
     - Created `docs/API.md`, `docs/DATABASE.md`, `docs/SECURITY.md`, `docs/DEPLOYMENT.md`, `docs/MIGRATION_REPORT.md` and updated `README.md`, `ARCHITECTURE.md`, `TESTS.md`, `.env.example`, `.github/workflows/ci.yml`.
-- **Open / Next**: Connect live Supabase/Resend/LLM env vars, deploy `apps/api` (Render) and `apps/web` (Vercel) after authorization, record real demo & screenshots, and conduct 3 genuine customer interviews.
+    - Fixed `TS2688: Cannot find type definition file for 'node'` in shared workspace packages by adding `@tokenpilot/config/typescript/library.json` (`"types": []`), switching `packages/shared`, `packages/model-catalog`, and `packages/cost-engine` to extend it, and allowing `esbuild` via `onlyBuiltDependencies` in `pnpm-workspace.yaml` (`22b20f8`).
+    - Deployed decoupled production stack: backend `apps/api` to Railway (`https://tokenpilot-api-production.up.railway.app`, target port updated `4000 → 8080`) and frontend `apps/web` to Vercel (`https://tokenpilot-web.vercel.app`), aligned `CORS_ORIGINS` and `NEXT_PUBLIC_APP_URL`, and verified all 8 Playwright E2E tests pass against the live production URLs (4 Desktop Chrome + 4 Pixel 5).
+    - Ran live Lighthouse mobile audits on `/` and `/analyze` and audited all assignment deliverables (`FINAL_SUBMISSION_AUDIT.md`).
+- **Open / Next**: Provision `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, optional LLM API key, and `RESEND_API_KEY`/`RESEND_FROM_EMAIL` securely on Railway to enable live persistence, AI intake, and email delivery; capture genuine screenshots/demo video; conduct 3 genuine customer interviews.
 
 ## Day 2 — *(pending)*
 - Completed: *(to be filled honestly on Day 2)*

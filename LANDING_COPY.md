@@ -1,6 +1,6 @@
 # Landing Page Copy (`LANDING_COPY.md`)
 
-> Canonical copy aligned with `src/app/page.tsx`. Any illustrative scenario or mocked social proof below is explicitly labeled.
+> Canonical copy aligned with `apps/web/src/app/page.tsx`. Any illustrative scenario or mocked social proof below is explicitly labeled.
 
 ---
 

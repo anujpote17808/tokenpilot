@@ -88,13 +88,22 @@ pnpm test:e2e       # Playwright E2E against decoupled API + Web (8 tests)
 
 ---
 
+## Live Deployments
+
+- **Frontend (Vercel):** https://tokenpilot-web.vercel.app
+- **Backend API (Railway):** https://tokenpilot-api-production.up.railway.app (`/api/health`, `/api/ready`, `/api/pricing`)
+- **GitHub:** https://github.com/anujpote17808/tokenpilot
+- **Demo Video / Screenshots:** *(Pending genuine recording & screenshots — add link here after recording.)*
+
+> Note: Production persistence (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`), live AI intake, and transactional email (`RESEND_API_KEY`) require setting those secrets in Railway. Without them, the live site gracefully runs in deterministic preview mode and reports `503 MISSING_API_KEY` on `/api/intake`.
+
 ## Deployment
 
-- **Frontend**: Vercel — Root Directory: `apps/web` (`pnpm build:web`)
-- **Backend**: Render / Railway / Node host — `pnpm build:api`, start `node apps/api/dist/server.js`
+- **Frontend**: Vercel — Root Directory: `apps/web` (`cd ../.. && pnpm build:web`)
+- **Backend**: Railway (Node host) — Root Directory: repo root, build `corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build:api`, start `node apps/api/dist/server.js`, healthcheck `/api/health`, target port `8080`
 - **Database**: Supabase PostgreSQL (`supabase/migrations/0001_initial_schema.sql`)
 
-Full environment variables, CORS, and health-check steps: [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
+Full environment variables, CORS, and health-check steps: [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) and [`PRODUCTION_DEPLOYMENT_REPORT.md`](./PRODUCTION_DEPLOYMENT_REPORT.md).
 
 ---
 

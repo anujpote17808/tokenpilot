@@ -24,7 +24,7 @@ export function Navbar() {
         <Link
           href="/"
           className="rounded-lg focus-visible:outline-2 focus-visible:outline-teal-accent"
-          aria-label="TokenPilot home"
+          aria-label="TokenPilot by Meterline — home"
         >
           <BrandLogo showSubtext />
         </Link>

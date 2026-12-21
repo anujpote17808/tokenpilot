@@ -3,7 +3,7 @@
 TokenPilot uses an LLM **only** for optional plain-English workload extraction (`POST /api/intake`).
 The LLM **never** calculates costs, chooses recommended models, or computes savings.
 
-Source implementation: [`src/lib/ai/intake.ts`](./src/lib/ai/intake.ts) and [`src/lib/schemas/workload.ts`](./src/lib/schemas/workload.ts).
+Source implementation: [`apps/api/src/services/ai-intake.ts`](./apps/api/src/services/ai-intake.ts) and [`packages/shared/src/schemas/workload.ts`](./packages/shared/src/schemas/workload.ts).
 
 ---
 

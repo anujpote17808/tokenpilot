@@ -21,9 +21,9 @@ export function Footer() {
           </div>
 
           <div className="md:col-span-2 space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
               Product
-            </h4>
+            </h2>
             <ul className="space-y-2 text-sm text-ink-secondary">
               <li>
                 <Link href="/analyze" className="hover:text-ink transition-colors">
@@ -44,9 +44,9 @@ export function Footer() {
           </div>
 
           <div className="md:col-span-2 space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
               Transparency
-            </h4>
+            </h2>
             <ul className="space-y-2 text-sm text-ink-secondary">
               <li>
                 <Link href="/#methodology" className="hover:text-ink transition-colors">
@@ -67,9 +67,9 @@ export function Footer() {
           </div>
 
           <div className="md:col-span-3 space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
               Status &amp; Verification
-            </h4>
+            </h2>
             <p className="text-sm text-ink-secondary leading-relaxed">
               Every recommendation references published official provider pricing with
               explicit verification dates and assumptions.
